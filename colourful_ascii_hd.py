@@ -344,6 +344,8 @@ def play_once(path, args):
                 text = text.replace("\r\n", "\033[K\r\n") + "\033[K\033[J"
                 out.write(b"\033[H")
             out.write(text.encode("utf-8"))
+            if is_tty:
+                draw_signature(out)
             if not is_tty:
                 out.write(b"\n")
             out.flush()
@@ -380,6 +382,19 @@ def play_once(path, args):
             print(err, file=sys.stderr)
         return False
     return True
+
+
+def draw_signature(out):
+    """White RAFIxT box in the bottom-right corner."""
+    term = shutil.get_terminal_size((80, 24))
+    box = ["╭──────────╮", "│  RAFIxT  │", "╰──────────╯"]
+    x = max(1, term.columns - len(box[0]))
+    y = max(1, term.lines - 3)
+    seq = "".join(
+        f"\033[{y + i};{x}H\033[38;2;255;255;255m{line}"
+        for i, line in enumerate(box))
+    out.write((seq + "\033[0m").encode("utf-8"))
+
 
 def main():
     parser = argparse.ArgumentParser(
