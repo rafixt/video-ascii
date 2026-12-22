@@ -15,10 +15,6 @@ Install once in Termux:
 Stop with Ctrl + C
 """
 
-
-# Termux adaptation inspired by Biswajit Sahoo (@neutron.py),
-# original project: https://github.com/Biswajit-sahoo-code/Py-animation
-
 import argparse
 import collections
 import json
@@ -76,7 +72,6 @@ BAYER = (
 RESET = "\033[0m"
 _color_cache = {}
 
-
 def color_escape(r, g, b):
     """Quantise a colour and build its ANSI escape (cached)."""
     key = (min(255, r // 24 * 24 + 12),
@@ -88,7 +83,6 @@ def color_escape(r, g, b):
         _color_cache[key] = esc
     return esc
 
-
 def make_lut(invert, contrast):
     """Precompute contrast/invert for every brightness value."""
     lut = []
@@ -98,7 +92,6 @@ def make_lut(invert, contrast):
             x = 255 - x
         lut.append(max(0, min(255, int(x))))
     return lut
-
 
 def probe_video(path):
     """Read video width, height, fps. Falls back to 16:9."""
@@ -127,7 +120,6 @@ def probe_video(path):
         pass
     return width, height, fps
 
-
 def detect_crop(path, video_w, video_h):
     """Find a crop that removes black bars, or None."""
     try:
@@ -150,7 +142,6 @@ def detect_crop(path, video_w, video_h):
     except Exception:
         return None
 
-
 def fit_terminal(video_w, video_h, wanted_width):
     """Fit the video into the terminal, keeping aspect ratio."""
     term = shutil.get_terminal_size((80, 24))
@@ -163,7 +154,6 @@ def fit_terminal(video_w, video_h, wanted_width):
         rows = term.lines
         cols = int(rows * 2 * aspect)
     return max(10, cols), max(5, rows)
-
 
 def render_braille(frame, cols, rows, lut, threshold, dither, color,
                    reveal=1.0, mask=None):
@@ -208,7 +198,6 @@ def render_braille(frame, cols, rows, lut, threshold, dither, color,
         lines.append("".join(parts))
     return "\r\n".join(lines)
 
-
 def render_ascii(frame, cols, rows, lut, color, reveal=1.0, mask=None):
     chars = ASCII_CHARS
     last = len(chars) - 1
@@ -236,7 +225,6 @@ def render_ascii(frame, cols, rows, lut, color, reveal=1.0, mask=None):
         lines.append("".join(parts))
     return "\r\n".join(lines)
 
-
 def read_exact(stream, size):
     """Read exactly size bytes from the pipe; None at end."""
     buf = bytearray()
@@ -246,7 +234,6 @@ def read_exact(stream, size):
             return None
         buf.extend(chunk)
     return bytes(buf)
-
 
 def play_once(path, args):
     video_w, video_h, src_fps = probe_video(path)
@@ -380,7 +367,6 @@ def play_once(path, args):
         return False
     return True
 
-
 def main():
     parser = argparse.ArgumentParser(
         description="Play a video in Termux as dots/symbols")
@@ -431,7 +417,6 @@ def main():
     except KeyboardInterrupt:
         pass
     return 0
-
 
 if __name__ == "__main__":
     sys.exit(main())

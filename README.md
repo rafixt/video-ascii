@@ -3,10 +3,6 @@
 Play a video inside Termux as tiny **dots** and **symbols**.
 No OpenCV, no pygame — just Python and ffmpeg.
 
-> Termux adaptations inspired by the ASCII eyes / Colour-eye / Colourful ASCII
-> projects in [Biswajit Sahoo's (@neutron.py) Py-animation](https://github.com/Biswajit-sahoo-code/Py-animation).
-> The original idea and credit belong to the original author.
-
 ## Files
 
 | File | What it does |
@@ -67,8 +63,3 @@ You can also edit the settings block at the top of each file
 - High-contrast videos (like an eye close-up) look best.
 - Too dark or too bright? Lower or raise `--threshold`.
 - If the video is not found, run `termux-setup-storage` first and allow access.
-
-## Credits
-
-- Original projects: [Py-animation](https://github.com/Biswajit-sahoo-code/Py-animation) by Biswajit Sahoo (@neutron.py)
-- Termux versions rewritten with ffmpeg + pure Python so they run on a phone.
