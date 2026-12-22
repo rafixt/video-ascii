@@ -24,7 +24,6 @@ import re
 import shutil
 import subprocess
 import sys
-import termios
 import time
 
 # ============================ SETTINGS ============================
@@ -288,15 +287,6 @@ def play_once(path, args):
 
     out = sys.stdout.buffer
     is_tty = sys.stdout.isatty()
-    saved_tty = None
-    if is_tty:
-        try:
-            saved_tty = termios.tcgetattr(sys.stdin.fileno())
-            attrs = termios.tcgetattr(sys.stdin.fileno())
-            attrs[3] &= ~termios.ECHO
-            termios.tcsetattr(sys.stdin.fileno(), termios.TCSANOW, attrs)
-        except Exception:
-            saved_tty = None
     frames = 0
     prev_frame = None
     try:
@@ -348,9 +338,11 @@ def play_once(path, args):
                 text = "\r\n" * pad_top + "\r\n".join(
                     " " * pad_left + line for line in text.split("\r\n"))
             if is_tty:
-                # Clear first so no dots from the previous frame
-                # are left behind on the right side.
-                out.write(b"\033[2J\033[H")
+                # Erase to the end of each line and below the frame,
+                # so no old dots remain - without clearing the whole
+                # screen, which made the picture flicker/jump.
+                text = text.replace("\r\n", "\033[K\r\n") + "\033[K\033[J"
+                out.write(b"\033[H")
             out.write(text.encode("utf-8"))
             if not is_tty:
                 out.write(b"\n")
@@ -364,8 +356,6 @@ def play_once(path, args):
             if delay > 0:
                 time.sleep(delay)
     finally:
-        if saved_tty is not None:
-            termios.tcsetattr(sys.stdin.fileno(), termios.TCSANOW, saved_tty)
         if is_tty:
             out.write(b"\033[?25h\033[?1049l")   # restore cursor + previous screen
             out.flush()
