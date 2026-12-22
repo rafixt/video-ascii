@@ -348,7 +348,9 @@ def play_once(path, args):
                 text = "\r\n" * pad_top + "\r\n".join(
                     " " * pad_left + line for line in text.split("\r\n"))
             if is_tty:
-                out.write(b"\033[H")          # cursor to top-left
+                # Clear first so no dots from the previous frame
+                # are left behind on the right side.
+                out.write(b"\033[2J\033[H")
             out.write(text.encode("utf-8"))
             if not is_tty:
                 out.write(b"\n")
