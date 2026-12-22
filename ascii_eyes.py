@@ -24,6 +24,7 @@ import re
 import shutil
 import subprocess
 import sys
+import termios
 import time
 
 # ============================ SETTINGS ============================
@@ -147,11 +148,13 @@ def fit_terminal(video_w, video_h, wanted_width):
     term = shutil.get_terminal_size((80, 24))
     aspect = video_w / video_h if video_h else 16 / 9
     # A character is about twice as tall as wide, hence the 2
-    cols = wanted_width or term.columns
-    cols = max(10, min(cols, term.columns))
+    max_cols = max(10, term.columns - 2)
+    max_rows = max(5, term.lines - 2)
+    cols = wanted_width or max_cols
+    cols = max(10, min(cols, max_cols))
     rows = int(cols / (2 * aspect))
-    if rows > term.lines:
-        rows = term.lines
+    if rows > max_rows:
+        rows = max_rows
         cols = int(rows * 2 * aspect)
     return max(10, cols), max(5, rows)
 
@@ -247,6 +250,11 @@ def play_once(path, args):
         video_w, video_h = crop[0], crop[1]
 
     cols, rows = fit_terminal(video_w, video_h, args.width)
+    # Centre the picture on tall phone screens instead of
+    # sticking it to the top with empty space underneath.
+    _term = shutil.get_terminal_size((80, 24))
+    pad_top = max(0, (_term.lines - rows) // 2)
+    pad_left = max(0, (_term.columns - cols) // 2)
     if args.mode == "braille":
         pw, ph = cols * 2, rows * 4
     else:
@@ -280,6 +288,15 @@ def play_once(path, args):
 
     out = sys.stdout.buffer
     is_tty = sys.stdout.isatty()
+    saved_tty = None
+    if is_tty:
+        try:
+            saved_tty = termios.tcgetattr(sys.stdin.fileno())
+            attrs = termios.tcgetattr(sys.stdin.fileno())
+            attrs[3] &= ~termios.ECHO
+            termios.tcsetattr(sys.stdin.fileno(), termios.TCSANOW, attrs)
+        except Exception:
+            saved_tty = None
     frames = 0
     prev_frame = None
     try:
@@ -327,6 +344,9 @@ def play_once(path, args):
             if not args.color and INK and is_tty:
                 text = color_escape(*INK) + text + RESET
 
+            if pad_top or pad_left:
+                text = "\r\n" * pad_top + "\r\n".join(
+                    " " * pad_left + line for line in text.split("\r\n"))
             if is_tty:
                 out.write(b"\033[H")          # cursor to top-left
             out.write(text.encode("utf-8"))
@@ -342,6 +362,8 @@ def play_once(path, args):
             if delay > 0:
                 time.sleep(delay)
     finally:
+        if saved_tty is not None:
+            termios.tcsetattr(sys.stdin.fileno(), termios.TCSANOW, saved_tty)
         if is_tty:
             out.write(b"\033[?25h\033[?1049l")   # restore cursor + previous screen
             out.flush()
