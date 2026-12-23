@@ -20,8 +20,8 @@ flashes, fit the terminal size, and handle portrait and landscape video.
 pkg update
 pkg upgrade -y
 pkg install git python ffmpeg
-git clone https://github.com/rafixt/termux-video-ascii.git
-cd termux-video-ascii
+git clone https://github.com/rafixt/video-ascii.git
+cd video-ascii
 termux-setup-storage
 ```
 
